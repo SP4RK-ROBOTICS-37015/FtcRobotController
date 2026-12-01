@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.OpMode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.Hardware.Motors;
+
+import org.firstinspires.ftc.teamcode.hardware.Motors;
+
 
 @TeleOp
 
@@ -20,63 +22,37 @@ public class TeleOpRobot extends OpMode {
     @Override
     public void loop() {
 
-        double speed = gamepad1.right_trigger; // Si legge il valore di pressione del Trigger Destro (da 0.0 a 1.0) per la variabile speed (per regolare la velocità)
-        double speedSX = (gamepad1.left_stick_y + gamepad1.right_stick_x); // Si calcola la velocità del lato sinistro con la formula (forward + strafe)
-        double speedDX = (gamepad1.left_stick_y - gamepad1.right_stick_x); // Si calcola la velocità del lato destro con la formula (forward - strafe)
-
-        // Telemetria
-
-        telemetry.addData("Speed", speed);
-        telemetry.addData("LeftStickX -> ", gamepad1.left_stick_x);
-        telemetry.addData("LeftStickY -> ", gamepad1.left_stick_y);
-        telemetry.addData("RightStickX -> ", gamepad1.right_stick_x);
-        telemetry.addData("RightStickY -> ", gamepad1.right_stick_y);
-
-        // Movimenti avanti con eventuali rotazioni
-
-        if(gamepad1.left_stick_y < -0.1) {
-            motors.moveForward(speed);
-
-            if(gamepad1.right_stick_x > 0.1 || gamepad1.right_stick_x < -0.1) {
-                motors.moveFR(speedSX, speedDX);
-            }
-        }
-
-        // Movimenti indietro con eventuali rotazioni
-
-        else if(gamepad1.left_stick_y > 0.1) {
-            motors.moveBack(speed);
-
-            if(gamepad1.right_stick_x > 0.1 || gamepad1.right_stick_x < -0.1) {
-                motors.moveBR(speedSX,speedDX);
-            }
-
-        }
-
-        // Traslazioni a sinistra e destra
-
-        else if(gamepad1.left_stick_x < -0.1) {
-            motors.moveLeft(speed);
-        }
-
-        else if(gamepad1.left_stick_x > 0.1) {
-            motors.moveRight(speed);
-        }
-
-        // Rotazioni a sinistra e destra
-
-        else if(gamepad1.right_stick_x > 0.1) {
-            motors.turnRight(speed);
-        }
+        double x = gamepad1.left_stick_x;
+        double y = - gamepad1.left_stick_y;
+        double r = gamepad1.right_stick_x;
         
-        else if(gamepad1.right_stick_x < -0.1) {
-            motors.turnLeft(speed);
-        }
+        double speed_fl = x + y + r;
+        double speed_fr = x - y - r;
+        double speed_bl = x - y + r;
+        double speed_br = x + y - r;
 
-        // Frena tutti i motori
 
-        else {
-            motors.stopMotors();
-        }
+
+        // Movimenti del robot
+
+        double max = Math.max(
+                1.0,
+                Math.max(
+                        Math.max(Math.abs(speed_fl), Math.abs(speed_fr)),
+                        Math.max(Math.abs(speed_bl), Math.abs(speed_br))
+                )
+        );
+
+        // Normalizzazione: conserva i rapporti tra le potenze.
+
+        speed_fl /= max;
+        speed_fr /= max;
+        speed_bl /= max;
+        speed_br /= max;
+
+        motors.movement(speed_fl, speed_fr, speed_bl, speed_br);
+
+
+
     }
 }
