@@ -7,12 +7,10 @@ import org.firstinspires.ftc.teamcode.Hardware.Motors;
 
 public class TeleOpRobot extends OpMode {
 
-    private Motors motors;
+    Motors motors = new Motors();
 
     @Override
     public void init() {
-
-        motors = new Motors();
 
         motors.init(hardwareMap);
         telemetry.addData("INIT", "Pronto!");
@@ -22,60 +20,61 @@ public class TeleOpRobot extends OpMode {
     @Override
     public void loop() {
 
-        // Si legge il valore di pressione del Trigger Destro (da 0.0 a 1.0) per la variabile speed (per regolare la velocità)
-        double speed = gamepad1.right_trigger;
+        double speed = gamepad1.right_trigger; // Si legge il valore di pressione del Trigger Destro (da 0.0 a 1.0) per la variabile speed (per regolare la velocità)
+        double speedSX = (gamepad1.left_stick_y + gamepad1.right_stick_x); // Si calcola la velocità del lato sinistro con la formula (forward + strafe)
+        double speedDX = (gamepad1.left_stick_y - gamepad1.right_stick_x); // Si calcola la velocità del lato destro con la formula (forward - strafe)
 
-        //Telemetria
+        // Telemetria
+
         telemetry.addData("Speed", speed);
-        telemetry.addData("Up", gamepad1.dpad_up);
-        telemetry.addData("Down", gamepad1.dpad_down);
-        telemetry.addData("Left", gamepad1.dpad_left);
-        telemetry.addData("Right", gamepad1.dpad_right);
-        telemetry.addData("TurnLeft", gamepad1.left_bumper);
-        telemetry.addData("TurnRight", gamepad1.right_bumper);
         telemetry.addData("LeftStickX -> ", gamepad1.left_stick_x);
         telemetry.addData("LeftStickY -> ", gamepad1.left_stick_y);
         telemetry.addData("RightStickX -> ", gamepad1.right_stick_x);
         telemetry.addData("RightStickY -> ", gamepad1.right_stick_y);
 
-        // Controllo del movimento attraverso le freccette ed i bumper.
-
-        /* if (gamepad1.dpad_up) {
-            motors.moveForward(speed);
-        } else if (gamepad1.dpad_down) {
-            motors.moveBack(speed);
-        } else if (gamepad1.dpad_left) {
-            motors.moveLeft(speed);
-        } else if (gamepad1.dpad_right) {
-            motors.moveRight(speed);
-        } else if (gamepad1.left_bumper) {
-            motors.turnLeft(speed);
-        } else if (gamepad1.right_bumper) {
-            motors.turnRight(speed);
-        } else {
-            motors.stopMotors();
-        } */
-
-        // Prova dell'uso dei joysticks al posto delle freccette per controllare i movimenti del robot
+        // Movimenti avanti con eventuali rotazioni
 
         if(gamepad1.left_stick_y < -0.1) {
             motors.moveForward(speed);
+
+            if(gamepad1.right_stick_x > 0.1 || gamepad1.right_stick_x < -0.1) {
+                motors.moveFR(speedSX, speedDX);
+            }
         }
+
+        // Movimenti indietro con eventuali rotazioni
+
         else if(gamepad1.left_stick_y > 0.1) {
             motors.moveBack(speed);
+
+            if(gamepad1.right_stick_x > 0.1 || gamepad1.right_stick_x < -0.1) {
+                motors.moveBR(speedSX,speedDX);
+            }
+
         }
+
+        // Traslazioni a sinistra e destra
+
         else if(gamepad1.left_stick_x < -0.1) {
             motors.moveLeft(speed);
         }
+
         else if(gamepad1.left_stick_x > 0.1) {
             motors.moveRight(speed);
         }
+
+        // Rotazioni a sinistra e destra
+
         else if(gamepad1.right_stick_x > 0.1) {
             motors.turnRight(speed);
         }
+        
         else if(gamepad1.right_stick_x < -0.1) {
             motors.turnLeft(speed);
         }
+
+        // Frena tutti i motori
+
         else {
             motors.stopMotors();
         }
