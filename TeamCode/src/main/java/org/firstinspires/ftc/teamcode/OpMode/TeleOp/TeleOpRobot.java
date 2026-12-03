@@ -2,14 +2,14 @@ package org.firstinspires.ftc.teamcode.OpMode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.hardware.Motors;
+import org.firstinspires.ftc.teamcode.hardware.motorspark;
 
 
 @TeleOp
 
 public class TeleOpRobot extends OpMode {
 
-    Motors motors = new Motors();
+    motorspark motors = new motorspark();
 
     @Override
     public void init() {
@@ -22,9 +22,9 @@ public class TeleOpRobot extends OpMode {
     @Override
     public void loop() {
 
-        double x = gamepad1.left_stick_x;
-        double y = - gamepad1.left_stick_y;
-        double r = gamepad1.right_stick_x;
+        double x =   gamepad1.left_stick_y; // (Avanti e dietro)
+        double y = - gamepad1.left_stick_x; // (Strafe)
+        double r = - gamepad1.right_stick_x; // (Rotation)
         
         double speed_fl = x + y + r;
         double speed_fr = x - y - r;
