@@ -1,26 +1,28 @@
-package org.firstinspires.ftc.teamcode.OpMode.TeleOp;
+package org.firstinspires.ftc.teamcode.opmode.teleop;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.hardware.motorspark;
+import org.firstinspires.ftc.teamcode.hardware.Imu;
+import org.firstinspires.ftc.teamcode.hardware.MotorWheels;
 
 
 @TeleOp
 
 public class TeleOpRobot extends OpMode {
 
-    motorspark motors = new motorspark();
+    private MotorWheels motors;
 
     @Override
     public void init() {
 
-        motors.init(hardwareMap);
+        motors = new MotorWheels(hardwareMap);
         telemetry.addData("INIT", "Pronto!");
 
     }
 
     @Override
     public void loop() {
+
 
         double x =   gamepad1.left_stick_y; // (Avanti e dietro)
         double y = - gamepad1.left_stick_x; // (Strafe)
@@ -30,7 +32,7 @@ public class TeleOpRobot extends OpMode {
         double speed_fr = x - y - r;
         double speed_bl = x - y + r;
         double speed_br = x + y - r;
-
+        double speed_in = gamepad1.right_trigger - gamepad1.left_trigger;
 
 
         // Movimenti del robot
@@ -50,7 +52,7 @@ public class TeleOpRobot extends OpMode {
         speed_bl /= max;
         speed_br /= max;
 
-        motors.movement(speed_fl, speed_fr, speed_bl, speed_br);
+        motors.movement(speed_fl, speed_fr, speed_bl, speed_br, speed_in);
 
 
 
